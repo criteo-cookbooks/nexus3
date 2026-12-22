@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.0.0 2026-12-22
+
+- Breaking: default to Nexus 3.87.4-01, which bundles Java 21
+- JVM options depend on the Nexus version: unchanged before 3.78.0, Java 17+
+  options (`bundled_jdk_vmoptions_variables`) from 3.78.0
+- Support EL10 and the new archive names (3.78+, aarch64)
+- Add `nexus3_eula` resource and `accept_eula` attribute (Nexus 3.77+)
+- Fix Groovy scripts and idempotency checks for Nexus 3.87
+- Support ark 7.0: drop `include_recipe 'ark'`
+- CI: Ruby 3.1, Chef 18, Docker 29, CentOS Stream 10
+
 ## 5.3.3 2025-03-27
 
 - Fix license update in multi-instance context
