@@ -38,7 +38,7 @@ end
 
 RSpec.configure do |config|
   # Disable all http requests
-  WebMock.disable_net_connect!(allow: /supermarket.chef.io|files.opscode.com/i)
+  WebMock.disable_net_connect!(allow: /supermarket.chef.io|supermarket-production-cookbooks.s3.amazonaws.com|files.opscode.com/i)
   config.before(:each) do
     # Reset http stubs
     WebMock.reset!

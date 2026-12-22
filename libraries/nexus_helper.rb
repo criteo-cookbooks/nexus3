@@ -30,21 +30,19 @@ module Nexus3
     def wait_until_ready!(endpoint, timeout = 15 * 60)
       uri = ::Kernel.URI(endpoint)
       Timeout.timeout(timeout, Timeout::Error) do
-        begin
-          response = ::Net::HTTP.get_response(uri)
-          response.error! if response.code.start_with?('5')
-        rescue SocketError,
-               Errno::ECONNREFUSED,
-               Errno::ECONNRESET,
-               Errno::ENETUNREACH,
-               Errno::EADDRNOTAVAIL,
-               Errno::EHOSTUNREACH,
-               Net::HTTPError => e
+        response = ::Net::HTTP.get_response(uri)
+        response.error! if response.code.start_with?('5')
+      rescue SocketError,
+             Errno::ECONNREFUSED,
+             Errno::ECONNRESET,
+             Errno::ENETUNREACH,
+             Errno::EADDRNOTAVAIL,
+             Errno::EHOSTUNREACH,
+             Net::HTTPError => e
 
-          Chef::Log.debug("Nexus3 is not accepting requests - #{e.message}")
-          sleep 1
-          retry
-        end
+        Chef::Log.debug("Nexus3 is not accepting requests - #{e.message}")
+        sleep 1
+        retry
       end
     rescue Timeout::Error
       raise Nexus3NotReady.new(endpoint, timeout)

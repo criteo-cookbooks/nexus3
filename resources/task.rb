@@ -34,21 +34,19 @@ property :crontab, String, default: '0 1 * * * ?'.freeze
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do |desired|
-  begin
-    config = api_client.run_json_script('get_task', desired.task_name)
-    current_value_does_not_exist! if config.nil?
-    ::Chef::Log.debug "Config is: #{config}"
-    crontab config.dig('schedule', 'cronExpression') || ''.freeze
-    task_type config['.typeId'] || ''.freeze
-    # Only care about properties we are setting
-    properties(config.keep_if { |k, _| desired.properties.keys.include?(k) })
+  config = api_client.run_json_script('get_task', desired.task_name)
+  current_value_does_not_exist! if config.nil?
+  ::Chef::Log.debug "Config is: #{config}"
+  crontab config.dig('schedule', 'cronExpression') || ''.freeze
+  task_type config['.typeId'] || ''.freeze
+  # Only care about properties we are setting
+  properties(config.keep_if { |k, _| desired.properties.keys.include?(k) })
 
-  # We rescue here because during the first run, the task will not exist yet, so we let Chef know that
-  # the resource has to be created.
-  rescue LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
-    current_value_does_not_exist!
-  end
+# We rescue here because during the first run, the task will not exist yet, so we let Chef know that
+# the resource has to be created.
+rescue LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do

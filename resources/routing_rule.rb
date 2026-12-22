@@ -5,19 +5,17 @@ property :matchers, Array, default: lazy { [] }, coerce: proc { |m| m.sort }
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do |desired|
-  begin
-    config = api_client.routing_rule(desired.rule_name)
-    current_value_does_not_exist! if config.nil?
-    ::Chef::Log.debug "Config is: #{config}"
-    description config['description']
-    mode config['mode']
-    matchers config['matchers']
-  # We rescue here because during the first run, the policy will not exist yet, so we let Chef know that
-  # the resource has to be created.
-  rescue ::LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
-    current_value_does_not_exist!
-  end
+  config = api_client.routing_rule(desired.rule_name)
+  current_value_does_not_exist! if config.nil?
+  ::Chef::Log.debug "Config is: #{config}"
+  description config['description']
+  mode config['mode']
+  matchers config['matchers']
+# We rescue here because during the first run, the policy will not exist yet, so we let Chef know that
+# the resource has to be created.
+rescue ::LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do

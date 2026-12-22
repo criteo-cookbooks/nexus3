@@ -5,14 +5,13 @@ property :api_client, ::Nexus3::Api, identity: true, desired_state: false, defau
 load_current_value do |desired|
   # By default, it will be 'false' if given realm not exist on server's side, then
   # only two possible results will be returned: 'true' or 'false'
-  begin
-    enabled = api_client.run_script('get_realm_status', desired.realm_name)
-    ::Chef::Log.debug "Current status is: #{enabled}"
-    enable enabled == 'true'
-  rescue ::LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occurred: #{e.message}"
-    current_value_does_not_exist!
-  end
+
+  enabled = api_client.run_script('get_realm_status', desired.realm_name)
+  ::Chef::Log.debug "Current status is: #{enabled}"
+  enable enabled == 'true'
+rescue ::LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occurred: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :configure do

@@ -2,17 +2,15 @@ property :config, Hash, default: lazy { ::Mash.new }, sensitive: true
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do
-  begin
-    cfg = api_client.run_json_script('get_outbound_proxy', nil)
-    current_value_does_not_exist! if !cfg.respond_to?(:empty?) || cfg.empty?
-    config cfg
-    ::Chef::Log.debug "Config is: #{config}"
-  # We rescue here because during the first run, the repository will not exist yet, so we let Chef know that
-  # the resource has to be created.
-  rescue LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
-    current_value_does_not_exist!
-  end
+  cfg = api_client.run_json_script('get_outbound_proxy', nil)
+  current_value_does_not_exist! if !cfg.respond_to?(:empty?) || cfg.empty?
+  config cfg
+  ::Chef::Log.debug "Config is: #{config}"
+# We rescue here because during the first run, the repository will not exist yet, so we let Chef know that
+# the resource has to be created.
+rescue LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do

@@ -2,7 +2,7 @@
 ---
 driver:
   name: dokken
-  chef_version: 17.9.46
+  chef_version: 18
   privileged: true # because Docker and SystemD/Upstart
 
 transport:
@@ -16,28 +16,24 @@ verifier:
   name: inspec
 
 platforms:
-- name: centos-stream-8
+- name: almalinux-9
   driver:
-    image: dokken/centos-stream-8
-    intermediate_instructions:
-      - RUN sed -i 's/mirrorlist/#mirrorlist/g' /etc/yum.repos.d/CentOS-*
-      - RUN sed -i 's|#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-*
-      - RUN dnf clean all
-      - RUN dnf -y install net-tools lsof
-    pid_one_command: /usr/lib/systemd/systemd
-
-- name: fedora-39
-  driver:
-    image: dokken/fedora-39
-    intermediate_instructions:
-    - RUN yum clean all
+    image: dokken/almalinux-9
     pid_one_command: /usr/lib/systemd/systemd
     intermediate_instructions:
-      - RUN yum -y install tar yum
+      - RUN dnf -y install --allowerasing curl net-tools lsof iproute
 
 - name: ubuntu-22.04
   driver:
     image: dokken/ubuntu-22.04
+    pid_one_command: /bin/systemd
+    intermediate_instructions:
+      - RUN /usr/bin/apt-get update
+      - RUN /usr/bin/apt-get install apt-transport-https net-tools curl -y
+
+- name: ubuntu-24.04
+  driver:
+    image: dokken/ubuntu-24.04
     pid_one_command: /bin/systemd
     intermediate_instructions:
       - RUN /usr/bin/apt-get update

@@ -4,13 +4,11 @@ property :args, [Hash, String, NilClass], desired_state: false
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do |desired|
-  begin
-    response = api_client.script(desired.script_name)
-    content response['content'] if response.is_a?(Hash) && response.key?('content')
-  rescue LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
-    current_value_does_not_exist!
-  end
+  response = api_client.script(desired.script_name)
+  content response['content'] if response.is_a?(Hash) && response.key?('content')
+rescue LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do
