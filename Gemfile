@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 
 group :unit_test do
-  gem 'chef', '= 17.9.46'
+  gem 'chef', '~> 18.0'
   gem 'fakefs', '>= 2.5.0'
   gem 'webmock', '>= 3.13.0'
 
@@ -11,7 +11,8 @@ group :unit_test do
 end
 
 group :integration do
-  gem 'kitchen-dokken', '>= 2.20.3'
+  gem 'inspec-core', '~> 5.22' # InSpec >= 6 needs a license key
+  gem 'kitchen-dokken', '>= 2.22.2'
   gem 'kitchen-inspec', '>= 2.6.2'
   gem 'kitchen-vagrant', '>= 1.14.2'
   gem 'test-kitchen', '>= 3.5.1'
@@ -19,5 +20,5 @@ end
 
 group :lint do
   gem 'foodcritic', '>= 16.3.0'
-  gem 'rubocop', '= 0.80.1'
+  gem 'rubocop'
 end

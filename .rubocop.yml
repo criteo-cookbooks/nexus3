@@ -1,7 +1,10 @@
 AllCops:
+  TargetRubyVersion: 3.1
+  NewCops: disable
   Exclude:
     - '.kitchen/**/*'
     - 'vendor/**/*'
+    - 'bundle/**/*'
     - 'test/fixtures/cookbooks/nexus3_resources_test/attributes/*'
 
 Layout/LineLength:
@@ -31,3 +34,16 @@ Metrics/CyclomaticComplexity:
 
 Metrics/PerceivedComplexity:
   Max: 8
+
+# Unsafe autocorrects, not applied to the code
+Style/GlobalStdStream:
+  Enabled: false
+
+Style/StringConcatenation:
+  Enabled: false
+
+Style/SymbolProc:
+  AllowedMethods: ['proc']
+
+Lint/ConstantDefinitionInBlock:
+  Exclude: ['spec/**/*']

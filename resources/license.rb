@@ -3,15 +3,13 @@ property :license, String, sensitive: true, default: lazy { node['nexus3']['lice
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do |_desired|
-  begin
-    config = api_client.request(:get, 'system/license')
-    current_value_does_not_exist! if config.nil?
-    fingerprint JSON.parse(config)['fingerprint']
-  # Nexus returns a 402 Payment Required when there is no license installed, we get an ApiError
-  rescue ::LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
-    current_value_does_not_exist!
-  end
+  config = api_client.request(:get, 'system/license')
+  current_value_does_not_exist! if config.nil?
+  fingerprint JSON.parse(config)['fingerprint']
+# Nexus returns a 402 Payment Required when there is no license installed, we get an ApiError
+rescue ::LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :update do

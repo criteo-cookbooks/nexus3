@@ -7,28 +7,26 @@ property :roles, Array, default: lazy { [] }, coerce: proc { |r| r.sort }
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do |desired|
-  begin
-    config = api_client.run_json_script('get_user', username)
-    current_value_does_not_exist! if config.nil?
-    ::Chef::Log.debug "User config is #{config}"
-    first_name config['first_name']
-    last_name config['last_name']
-    email config['email']
-    roles config['roles']
+  config = api_client.run_json_script('get_user', username)
+  current_value_does_not_exist! if config.nil?
+  ::Chef::Log.debug "User config is #{config}"
+  first_name config['first_name']
+  last_name config['last_name']
+  email config['email']
+  roles config['roles']
 
-    # Check if we need to change the password.
-    if self.class.properties[:password].is_set?(desired)
-      begin
-        ::Nexus3::Api.new(api_client.endpoint, username, desired.password).request(:get, 'status')
-        password desired.password
-      rescue ::Nexus3::ApiError
-        password 'Supercalifragilisticexpialidocious-that-does-not-exist-so-maybe-the-resource-will-need-to-converge'
-      end
+  # Check if we need to change the password.
+  if self.class.properties[:password].is_set?(desired)
+    begin
+      ::Nexus3::Api.new(api_client.endpoint, username, desired.password).request(:get, 'status')
+      password desired.password
+    rescue ::Nexus3::ApiError
+      password 'Supercalifragilisticexpialidocious-that-does-not-exist-so-maybe-the-resource-will-need-to-converge'
     end
-  rescue LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occurred: #{e.message}"
-    current_value_does_not_exist!
   end
+rescue LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occurred: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do
