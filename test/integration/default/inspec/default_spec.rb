@@ -98,7 +98,7 @@ else # Linux
       its('protocols') { should include('tcp') }
     end
 
-    describe command("curl -u admin:#{cfg[:password]} http://localhost:#{cfg[:port]}/service/metrics/ping") do
+    describe command("curl -sL -u admin:#{cfg[:password]} http://localhost:#{cfg[:port]}/service/metrics/ping") do
       its(:stdout) { should match('pong') }
     end
   end

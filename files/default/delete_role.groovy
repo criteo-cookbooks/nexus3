@@ -1,7 +1,7 @@
 import org.sonatype.nexus.security.user.UserManager;
 import org.sonatype.nexus.security.role.NoSuchRoleException;
 
-authManager = security.getSecuritySystem().getAuthorizationManager(UserManager.DEFAULT_SOURCE);
+authManager = security.securitySystem.getAuthorizationManager(UserManager.DEFAULT_SOURCE);
 try {
     existingRole = authManager.getRole(args);
     log.info("Deleting role ${existingRole.getName()}");

@@ -3,6 +3,14 @@ import org.sonatype.nexus.httpclient.config.ProxyServerConfiguration
 import org.sonatype.nexus.httpclient.config.UsernameAuthenticationConfiguration
 import org.sonatype.nexus.httpclient.config.NtlmAuthenticationConfiguration
 
+// Newer Nexus returns passwords as a Secret, not a String
+String plain(def password) {
+    if (password == null || password instanceof String) {
+        return password
+    }
+    return new String(password.decrypt())
+}
+
 Map configMap(ProxyServerConfiguration psc) {
     def config = [host: psc.getHost(), port: psc.getPort()]
     def auth = psc.getAuthentication()
@@ -13,13 +21,13 @@ Map configMap(ProxyServerConfiguration psc) {
     switch (auth.getType()) {
         case UsernameAuthenticationConfiguration.TYPE:
             def ua = (UsernameAuthenticationConfiguration)auth
-            config["auth"] = [username: ua.getUsername(), password: ua.getPassword()]
+            config["auth"] = [username: ua.getUsername(), password: plain(ua.getPassword())]
             break
         case NtlmAuthenticationConfiguration.TYPE:
             def na = (NtlmAuthenticationConfiguration)auth
             config["auth"] = [
                     username: na.getUsername(),
-                    password: na.getPassword(),
+                    password: plain(na.getPassword()),
                     host: na.getHost(),
                     domain: na.getDomain(),
             ]

@@ -23,6 +23,13 @@ platforms:
     intermediate_instructions:
       - RUN dnf -y install --allowerasing curl net-tools lsof iproute
 
+- name: centos-stream-10
+  driver:
+    image: dokken/centos-stream-10
+    pid_one_command: /usr/lib/systemd/systemd
+    intermediate_instructions:
+      - RUN dnf -y install --allowerasing curl net-tools lsof iproute
+
 - name: ubuntu-22.04
   driver:
     image: dokken/ubuntu-22.04

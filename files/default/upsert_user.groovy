@@ -11,7 +11,7 @@ def params = new JsonSlurper().parseText(args)
 // Ensure each of the roles exists, otherwise fail
 // Without this check the user will be created/updated but with potentially
 // a list of roles different to that passed.
-authManager = security.getSecuritySystem().getAuthorizationManager(UserManager.DEFAULT_SOURCE);
+authManager = security.securitySystem.getAuthorizationManager(UserManager.DEFAULT_SOURCE);
 params.roles.each { role ->
     try {
         authManager.getRole(role);

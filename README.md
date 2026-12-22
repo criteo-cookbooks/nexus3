@@ -40,11 +40,15 @@ resource to create a component / upload an asset.
 ## Requirements
 * Chef 12.14.34+
 * ark cookbook 7.0+ (the ark resource installs its own prerequisites)
-* Java 8+ from Oracle or OpenJDK (not installed, pick your own)
+* Java: Nexus 3.78.0+ archives bundle the JDK they need (Java 17, or Java 21
+  from 3.87.0). Older versions need a system JDK, not installed by this
+  cookbook (Java 8 or 11 up to 3.70.x, Java 17 from 3.71.0). The default JVM
+  options suit Java 8 before 3.78.0 and the bundled JDK from 3.78.0 (see
+  `bundled_jdk_vmoptions_variables`).
 
 ### Platforms
 
-- CentOS, RedHat, Fedora
+- CentOS, RedHat, AlmaLinux, Fedora (EL10 needs Nexus 3.78.0+, which bundles its JDK)
 - Debian, Ubuntu
 - Windows
 
@@ -58,11 +62,12 @@ Kept for compatibility and does nothing: use the `nexus3` resource. Since ark
 ### Attributes
 
 - `node['nexus3']['version']` - The version of Nexus 3 to download. Default
-  `3.2.1-01`.
+  `3.87.4-01`.
 - `node['nexus3']['url']` - The download URL of Nexus 3 Repository Manager.
   This can be a specific version of Nexus Repository Manager OSS or Nexus
   Repository Manager Pro. Default
-  `http://download.sonatype.com/nexus/3/nexus-3.2.1-01-unix.tar.gz`.
+  `https://download.sonatype.com/nexus/3/nexus-3.87.4-01-linux-x86_64.tar.gz`
+  (the archive name depends on the version and platform).
 - `node['nexus3']['checksum']` (optional) - The checksum of Nexus 
   Repository Manager. Default `nil`.
 - `node['nexus3']['path']` -  Install directory.
@@ -81,12 +86,20 @@ Kept for compatibility and does nothing: use the `nexus3` resource. Since ark
 - `node['nexus3']['vmoptions_variables']` - A Hash of variables that are
   passed into a template file. Note that data directory will be injected into
   the hash if it is not defined and Xms & Xmx variables are managed by `desired_heap_size`. Default `{ Xms: '4G', Xmx: '4G' }`.
+- `node['nexus3']['bundled_jdk_vmoptions_variables']` - JVM options for Nexus
+  3.78.0+ (bundled Java 17+): they are added to `vmoptions_variables`, from
+  which `-XX:+UnsyncloadClass`, `-Djava.endorsed.dirs`, `-Dkaraf.etc` and
+  `-Dkaraf.startLocalConsole` are dropped. Default: the module options
+  (`--add-opens`, ...) shipped with Nexus 3.87.
 - `node['nexus3']['nofile_limit']` - Limit of open files available for the
   Nexus3 service in systemd. Default 65,536 as suggested by the Sonatype
   documentation on newer releases.
 - `node['nexus3']['outbound_proxy']` - Configure outbound HTTP/HTTPS proxy. See example
   'Configure outbound HTTP/HTTPS proxy for all the attributes.'
 - `node['nexus3']['plugins']` - Install external plugins, takes a hash of `{ 'plugin-name' : { "name": "name override", "source": "..", "checksum": "..", "action": "remote file action"}}`. Plugins should be bundled in KAR format, and will be written on disk as `<plugin-name>-bundle.kar`
+- `node['nexus3']['accept_eula']` - Accept Sonatype's End User License
+  Agreement after install, which Community Edition 3.77+ requires before
+  components can be uploaded or fetched. Default `false`.
 
 ### Examples
 
@@ -194,7 +207,11 @@ directories, as well as different port numbers.
 - `vmoptions_variables` - A Hash of variables that are passed into a template
   file. Note that data directory will be injected into the hash if it is not
   defined. Default `node['nexus3']['vmoptions_variables']`.
+- `bundled_jdk_vmoptions_variables` - JVM options added for Nexus 3.78.0+.
+  Default `node['nexus3']['bundled_jdk_vmoptions_variables']`.
 - `outbound_proxy` - Configure outbound HTTP/HTTPS proxy. Default `node['nexus3']['outbound_proxy']`.
+- `accept_eula` - Accept Sonatype's End User License Agreement once Nexus is
+  up (see `nexus3_eula`). Default `node['nexus3']['accept_eula']` (`false`).
 
 ### Examples
 
@@ -459,6 +476,16 @@ When uploading a maven2 asset:
 When uploading a raw asset:
 
 - `raw_directory` - Asset remote path / directory
+
+## nexus3_eula
+
+Accept Sonatype's End User License Agreement (Community Edition 3.77+). Does
+nothing if it is already accepted or if Nexus has no EULA endpoint. The
+`nexus3` resource calls it when `accept_eula` is true.
+
+### Actions
+
+- `:accept` - Accepts the EULA.
 
 ## Getting Help
 

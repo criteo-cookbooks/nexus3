@@ -1,5 +1,3 @@
-openjdk_pkg_install '8' unless platform_family?('windows')
-
 group 'nexusall'
 
 package 'curl'

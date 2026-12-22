@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        instance: ['default-almalinux-9', 'default-ubuntu-2204', 'default-ubuntu-2404']
+        instance: ['default-almalinux-9', 'default-centos-stream-10', 'default-ubuntu-2204', 'default-ubuntu-2404']
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
