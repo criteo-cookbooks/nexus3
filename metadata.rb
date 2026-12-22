@@ -10,7 +10,7 @@ version '5.3.3'
 
 chef_version '>= 17.9.46'
 
-depends 'ark'
+depends 'ark', '>= 7.0'
 depends 'updatable-attributes', '>= 1.0.0'
 
 supports 'centos'

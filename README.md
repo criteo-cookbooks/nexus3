@@ -39,9 +39,7 @@ resource to create a component / upload an asset.
 
 ## Requirements
 * Chef 12.14.34+
-* ark cookbook
-  * Note: `include_recipe 'ark'` is required for Windows servers, as it is not
-    implicit.
+* ark cookbook 7.0+ (the ark resource installs its own prerequisites)
 * Java 8+ from Oracle or OpenJDK (not installed, pick your own)
 
 ### Platforms
@@ -54,7 +52,8 @@ resource to create a component / upload an asset.
 
 ## default
 
-Downloads and installs the latest Nexus 3 Repository Manager OSS.
+Kept for compatibility and does nothing: use the `nexus3` resource. Since ark
+7.0 there is no `ark::default` recipe to include.
 
 ### Attributes
 
