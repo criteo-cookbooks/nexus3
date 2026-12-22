@@ -3,7 +3,7 @@ import org.sonatype.nexus.security.role.NoSuchRoleException;
 
 import groovy.json.JsonOutput;
 
-authManager = security.getSecuritySystem().getAuthorizationManager(UserManager.DEFAULT_SOURCE);
+authManager = security.securitySystem.getAuthorizationManager(UserManager.DEFAULT_SOURCE);
 try {
     role = authManager.getRole(args);
     return JsonOutput.toJson([

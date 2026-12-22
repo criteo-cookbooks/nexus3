@@ -14,7 +14,7 @@ end
 [nil, '', 'missing-cleanup_policy'].each do |invalid_cleanup_policy|
   describe nexus3_script_post('get_cleanup_policy/run', invalid_cleanup_policy) do
     its('status') { should cmp 200 }
-    its('body') { should match(/"result"\s+:\s+"null"/) }
+    its('body') { should match(/"result"\s+:\s+"(null)?"/) }
   end
 end
 

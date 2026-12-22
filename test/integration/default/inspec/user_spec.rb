@@ -14,7 +14,7 @@ end
 [nil, '', 'missing-user'].each do |invalid_user|
   describe nexus3_script_post('get_user/run', invalid_user) do
     its('status') { should cmp 200 }
-    its('body') { should match(/"result"\s+:\s+"null"/) }
+    its('body') { should match(/"result"\s+:\s+"(null)?"/) }
   end
 end
 

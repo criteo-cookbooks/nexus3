@@ -16,11 +16,13 @@ property :data, String, default: lazy { node['nexus3']['data'] }
 property :service_name, String, default: lazy { instance_name }
 property :properties_variables, Hash, default: lazy { node['nexus3']['properties_variables'] }
 property :vmoptions_variables, Hash, default: lazy { node['nexus3']['vmoptions_variables'] }
+property :bundled_jdk_vmoptions_variables, Hash, default: lazy { node['nexus3']['bundled_jdk_vmoptions_variables'] }
 property :outbound_proxy, [Hash, NilClass], sensitive: true, default: lazy { node['nexus3']['outbound_proxy'] }
 property :license_fingerprint, [String, NilClass], default: lazy { node['nexus3']['license_fingerprint'] }
 property :license, [String, NilClass], sensitive: true, default: lazy { node['nexus3']['license'] }
 property :plugins, Hash, default: lazy { node['nexus3']['plugins'] }
 property :logback_variables, Hash, default: lazy { node['nexus3']['logback_variables'] }
+property :accept_eula, [true, false], default: lazy { node['nexus3']['accept_eula'] }
 
 action :install do # rubocop:disable Metrics/BlockLength
   install_dir = ::File.join(new_resource.path, "nexus-#{new_resource.version}")
@@ -84,6 +86,10 @@ action :install do # rubocop:disable Metrics/BlockLength
   end
 
   vars = new_resource.vmoptions_variables.dup
+  if bundled_jdk?(new_resource.version.to_s)
+    vars.delete_if { |k, _| java8_only_vmoptions.include?(k) }
+    new_resource.bundled_jdk_vmoptions_variables.each { |k, v| vars[k] = v unless vars.key?(k) }
+  end
 
   vars['XX:LogFile'] ||= ::File.join(new_resource.data, 'log', 'jvm.log')
   vars['Dkaraf.data'] ||= new_resource.data
@@ -180,6 +186,7 @@ action :install do # rubocop:disable Metrics/BlockLength
   end
 
   pwchanger = "admin_change_password for #{new_resource.service_name}@#{port}"
+  eula = "accept EULA for #{new_resource.service_name}@#{port}"
 
   # Allow for Nexus to fully start before moving on.
   ruby_block blocker do
@@ -190,6 +197,7 @@ action :install do # rubocop:disable Metrics/BlockLength
     action :nothing
     notifies :create, "nexus3_api[#{pwchanger}]", :delayed
     notifies :run, "nexus3_api[#{pwchanger}]", :delayed
+    notifies :accept, "nexus3_eula[#{eula}]", :delayed if new_resource.accept_eula
     notifies new_resource.outbound_proxy ? :create : :delete, 'nexus3_outbound_proxy[default]', :delayed
   end
 
@@ -216,6 +224,11 @@ action :install do # rubocop:disable Metrics/BlockLength
     api_client(lazy { ::Nexus3::Api.local(port, 'admin', new_resource.nexus3_password) })
   end
 
+  nexus3_eula eula do
+    action :nothing
+    api_client(lazy { ::Nexus3::Api.local(port, 'admin', new_resource.nexus3_password) })
+  end
+
   nexus3_license 'update installed license' do
     action :nothing
     fingerprint new_resource.license_fingerprint
@@ -228,14 +241,34 @@ action_class do
   def download_url
     return new_resource.url unless new_resource.url.nil? || new_resource.url.empty?
 
-    url = 'https://download.sonatype.com/nexus/3/nexus-'
-    url << new_resource.version.to_s
-    url << if platform?('windows')
-             '-win64.zip'
-           else
-             '-unix.tar.gz'
-           end
-    url
+    "https://download.sonatype.com/nexus/3/#{archive_name(new_resource.version.to_s)}"
+  end
+
+  # Options that Java 17+ rejects or that only Karaf-based Nexus used
+  def java8_only_vmoptions
+    %w[XX:+UnsyncloadClass Djava.endorsed.dirs Dkaraf.etc Dkaraf.startLocalConsole]
+  end
+
+  # Nexus 3.78+ archives bundle the JDK they run on (Java 17+)
+  def bundled_jdk?(version)
+    ::Gem::Version.new(version.split('-').first) >= ::Gem::Version.new('3.78.0')
+  end
+
+  # Sonatype renamed the archives when it started bundling a JDK (3.78.0),
+  # then again in 3.79.1.
+  def archive_name(version)
+    release = ::Gem::Version.new(version.split('-').first)
+    windows = platform?('windows')
+    if release < ::Gem::Version.new('3.78.0')
+      windows ? "nexus-#{version}-win64.zip" : "nexus-#{version}-unix.tar.gz"
+    elsif release < ::Gem::Version.new('3.79.1')
+      windows ? "nexus-win-x86-64-#{version}.zip" : "nexus-unix-x86-64-#{version}.tar.gz"
+    elsif windows
+      "nexus-#{version}-win-x86_64.zip"
+    else
+      arch = node['kernel']['machine'] == 'aarch64' ? 'aarch_64' : 'x86_64'
+      "nexus-#{version}-linux-#{arch}.tar.gz"
+    end
   end
 
   include ::Nexus3::Helper

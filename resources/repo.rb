@@ -6,21 +6,19 @@ property :routing_rule_name, String, default: ''
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do |desired|
-  begin
-    config = api_client.run_json_script('get_repo', desired.repo_name)
-    current_value_does_not_exist! if config.nil?
-    ::Chef::Log.debug "Config is: #{config}"
-    repo_name config['repositoryName']
-    repo_type config['recipeName']
-    attributes config['attributes']
-    online config['online']
-    routing_rule_name config['routingRuleName']
-  # We rescue here because during the first run, the repository will not exist yet, so we let Chef know that
-  # the resource has to be created.
-  rescue LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
-    current_value_does_not_exist!
-  end
+  config = api_client.run_json_script('get_repo', desired.repo_name)
+  current_value_does_not_exist! if config.nil?
+  ::Chef::Log.debug "Config is: #{config}"
+  repo_name config['repositoryName']
+  repo_type config['recipeName']
+  attributes config['attributes']
+  online config['online']
+  routing_rule_name config['routingRuleName']
+# We rescue here because during the first run, the repository will not exist yet, so we let Chef know that
+# the resource has to be created.
+rescue LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do

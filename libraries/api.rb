@@ -105,8 +105,11 @@ module Nexus3
       # TODO: Provide more data to the Api init / pass the api prefix in each method
       u = URI.parse(@endpoint)
       u.path = ::File.join('/repository', repo, path) # Replace api prefix by the path to the asset
-      res = ::HTTPClient.new.head(u)
-      res.ok?
+      # Authenticated: new installs disable anonymous access
+      client = ::HTTPClient.new
+      client.set_auth(u.to_s, @user, @password)
+      client.force_basic_auth = true
+      client.head(u).ok?
     end
 
     def add_component(repository, params)

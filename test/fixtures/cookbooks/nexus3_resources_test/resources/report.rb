@@ -5,17 +5,15 @@ action :validate do
   non_updated = []
   non_idempotent = []
   new_resource.test_resources.each do |resource, action_name|
-    begin
-      # Run the action once, the resource must be updated
-      resource.run_action(action_name)
-      non_updated << resource unless resource.updated_by_last_action?
-      # Run the action twice, the resource must not be updated
-      resource.run_action(action_name)
-      non_idempotent << resource if resource.updated_by_last_action?
-    rescue StandardError => e
-      ::Chef::Log.error e
-      failed << resource
-    end
+    # Run the action once, the resource must be updated
+    resource.run_action(action_name)
+    non_updated << resource unless resource.updated_by_last_action?
+    # Run the action twice, the resource must not be updated
+    resource.run_action(action_name)
+    non_idempotent << resource if resource.updated_by_last_action?
+  rescue StandardError => e
+    ::Chef::Log.error e
+    failed << resource
   end
 
   raise <<~REPORT unless (non_updated + non_idempotent + failed).empty?

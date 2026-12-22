@@ -5,17 +5,15 @@ property :privileges, Array, default: lazy { [] }, coerce: proc { |p| p.sort }
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do
-  begin
-    config = api_client.run_json_script('get_role', role_name)
-    current_value_does_not_exist! if config.nil?
-    ::Chef::Log.debug "Role config is #{config}"
-    description config['description']
-    roles config['roles']
-    privileges config['privileges']
-  rescue ::LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occurred: #{e.message}"
-    current_value_does_not_exist!
-  end
+  config = api_client.run_json_script('get_role', role_name)
+  current_value_does_not_exist! if config.nil?
+  ::Chef::Log.debug "Role config is #{config}"
+  description config['description']
+  roles config['roles']
+  privileges config['privileges']
+rescue ::LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occurred: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do

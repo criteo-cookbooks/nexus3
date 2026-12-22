@@ -6,11 +6,11 @@ description 'Installs/Configures Sonatype Nexus 3 Repository Manager'
 long_description IO.read(File.join(File.dirname(__FILE__), 'README.md'))
 source_url 'https://github.com/criteo-cookbooks/chef-nexus3' if respond_to?(:source_url)
 issues_url 'https://github.com/criteo-cookbooks/chef-nexus3/issues' if respond_to?(:issues_url)
-version '5.3.3'
+version '6.0.0'
 
 chef_version '>= 17.9.46'
 
-depends 'ark'
+depends 'ark', '>= 7.0'
 depends 'updatable-attributes', '>= 1.0.0'
 
 supports 'centos'

@@ -6,20 +6,18 @@ property :notes, ::String, default: ''.freeze
 property :api_client, ::Nexus3::Api, identity: true, desired_state: false, default: lazy { ::Nexus3::Api.default(node) }
 
 load_current_value do |desired|
-  begin
-    config = api_client.run_json_script('get_cleanup_policy', desired.policy_name)
-    current_value_does_not_exist! if config.nil?
-    ::Chef::Log.debug "Config is: #{config}"
-    criteria ::Mash.new(config['criteria'])
-    format config['format']
-    mode config['mode']
-    notes config['notes']
-  # We rescue here because during the first run, the policy will not exist yet, so we let Chef know that
-  # the resource has to be created.
-  rescue ::LoadError, ::Nexus3::ApiError => e
-    ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
-    current_value_does_not_exist!
-  end
+  config = api_client.run_json_script('get_cleanup_policy', desired.policy_name)
+  current_value_does_not_exist! if config.nil?
+  ::Chef::Log.debug "Config is: #{config}"
+  criteria ::Mash.new(config['criteria'])
+  format config['format']
+  mode config['mode']
+  notes config['notes']
+# We rescue here because during the first run, the policy will not exist yet, so we let Chef know that
+# the resource has to be created.
+rescue ::LoadError, ::Nexus3::ApiError => e
+  ::Chef::Log.warn "A '#{e.class}' occured: #{e.message}"
+  current_value_does_not_exist!
 end
 
 action :create do

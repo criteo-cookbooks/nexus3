@@ -14,7 +14,7 @@ end
 [nil, '', 'missing-task'].each do |invalid_task|
   describe nexus3_script_post('get_task/run', invalid_task) do
     its('status') { should cmp 200 }
-    its('body') { should match(/"result"\s+:\s+"null"/) }
+    its('body') { should match(/"result"\s+:\s+"(null)?"/) }
   end
 end
 

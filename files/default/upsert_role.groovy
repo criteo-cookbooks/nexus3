@@ -5,7 +5,7 @@ import groovy.json.JsonSlurper;
 
 def params = new JsonSlurper().parseText(args);
 
-authManager = security.getSecuritySystem().getAuthorizationManager(UserManager.DEFAULT_SOURCE);
+authManager = security.securitySystem.getAuthorizationManager(UserManager.DEFAULT_SOURCE);
 def existingRole = null;
 
 try {

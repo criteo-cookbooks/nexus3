@@ -14,3 +14,4 @@ cookbook 'nexus3_resources_test', path: 'test/fixtures/cookbooks/nexus3_resource
 default['nexus3_test']['connection_retries'] = 10
 default['nexus3']['desired_heap_size'] = '2G'
 default['nexus3']['api']['sensitive'] = false
+default['nexus3']['accept_eula'] = true

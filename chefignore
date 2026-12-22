@@ -80,6 +80,11 @@ Berksfile.lock
 cookbooks/*
 tmp
 
+# Bundler #
+###########
+bundle/*
+vendor/*
+
 # Cookbooks #
 #############
 CONTRIBUTING

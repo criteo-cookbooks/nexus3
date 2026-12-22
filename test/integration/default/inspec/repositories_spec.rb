@@ -14,7 +14,7 @@ end
 [nil, '', 'missing-repo'].each do |invalid_repo|
   describe nexus3_script_post('get_repo/run', invalid_repo) do
     its('status') { should cmp 200 }
-    its('body') { should match(/"result"\s+:\s+"null"/) }
+    its('body') { should match(/"result"\s+:\s+"(null)?"/) }
   end
 end
 

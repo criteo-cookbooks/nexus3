@@ -6,7 +6,7 @@ else
   default['nexus3']['group'] = 'nexus'
 end
 # Download URL is defined in the resource but you can override it with the default['nexus3']['url'] attribute
-default['nexus3']['version'] = '3.64.0-04'
+default['nexus3']['version'] = '3.87.4-01'
 default['nexus3']['url'] = nil # optional
 default['nexus3']['checksum'] = nil # optional
 default['nexus3']['home'] = "#{node['nexus3']['path']}/nexus3"
@@ -56,6 +56,37 @@ default['nexus3']['vmoptions_variables']['Dkaraf.startLocalConsole'] = false
 default['nexus3']['vmoptions_variables']['Djava.net.preferIPv4Stack'] = true
 default['nexus3']['vmoptions_variables']['Djava.endorsed.dirs'] = 'lib/endorsed'
 
+# Nexus 3.78+ runs on its bundled JDK (17+): the resource drops the Java 8
+# only options above and appends these (from the vmoptions of Nexus 3.87).
+default['nexus3']['bundled_jdk_vmoptions_variables']['XX:-OmitStackTraceInFastThrow'] = nil
+default['nexus3']['bundled_jdk_vmoptions_variables']['Djava.util.logging.config.file'] = 'etc/spring/java.util.logging.properties'
+default['nexus3']['bundled_jdk_vmoptions_variables']['Djdk.tls.ephemeralDHKeySize'] = 2048
+default['nexus3']['bundled_jdk_vmoptions_variables']['Dfile.encoding'] = 'UTF-8'
+default['nexus3']['bundled_jdk_vmoptions_variables']['-add-reads=java.xml=java.logging'] = nil
+%w[
+  java.base/java.security
+  java.base/java.net
+  java.base/java.lang
+  java.base/java.util
+  java.naming/javax.naming.spi
+  java.rmi/sun.rmi.transport.tcp
+].each do |pkg|
+  default['nexus3']['bundled_jdk_vmoptions_variables']["-add-opens=#{pkg}=ALL-UNNAMED"] = nil
+end
+%w[
+  java.base/sun.net.www.protocol.http
+  java.base/sun.net.www.protocol.https
+  java.base/sun.net.www.protocol.jar
+  jdk.xml.dom/org.w3c.dom.html
+  jdk.naming.rmi/com.sun.jndi.url.rmi
+  java.security.sasl/com.sun.security.sasl
+  java.base/sun.security.x509
+  java.base/sun.security.rsa
+  java.base/sun.security.pkcs
+].each do |pkg|
+  default['nexus3']['bundled_jdk_vmoptions_variables']["-add-exports=#{pkg}=ALL-UNNAMED"] = nil
+end
+
 # Plugins bundles in KAR format to install
 #
 #  default['nexus3']['plugins']['nexus-repository-chef'] = {
@@ -67,3 +98,7 @@ default['nexus3']['vmoptions_variables']['Djava.endorsed.dirs'] = 'lib/endorsed'
 #
 # https://help.sonatype.com/en/installing-bundles.html
 default['nexus3']['plugins'] = {}
+
+# Accept Sonatype's End User License Agreement after install (needed by
+# Community Edition 3.77+ to upload or fetch components)
+default['nexus3']['accept_eula'] = false
